@@ -1,0 +1,4 @@
+product_id,name,category,unit_price,unit_cost
+1,Product 001,apparel,100.00,40.00
+2,Product 002,footwear,250.00,100.00
+3,Product 003,accessories,20.00,5.00

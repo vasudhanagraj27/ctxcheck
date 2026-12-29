@@ -1,0 +1,6 @@
+customer_id,first_ordered_at,acquisition_channel
+1,2026-06-30T23:59:59Z,paid_search
+2,2026-07-01T00:00:00Z,paid_social
+3,2026-07-10T12:00:00Z,organic
+4,2026-08-05T09:00:00Z,email
+5,,

@@ -1,0 +1,11 @@
+[project]
+name = "ctxcheck"
+version = "0.0.0"
+description = "Shows which business answers change before a metric definition change goes live."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

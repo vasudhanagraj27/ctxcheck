@@ -1,0 +1,6 @@
+ad_spend_id,spend_date,channel,amount
+1,2026-06-30,paid_search,40.00
+2,2026-07-01,paid_search,300.00
+3,2026-08-01,paid_social,200.00
+4,2026-09-01,email,50.00
+5,2026-09-30,podcast,150.00
