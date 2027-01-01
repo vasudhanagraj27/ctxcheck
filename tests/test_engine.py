@@ -7,11 +7,12 @@ from typing import Any
 
 import psycopg
 import pytest
+from ctxcheck.engine.base import CompiledQuery
 from ctxcheck.engine.native import NativeEngine
 from ctxcheck.model.loader import load_project
 from ctxcheck.model.project import Project
 from ctxcheck.model.types import Question, TimeRange
-from ctxcheck.runner.execute import execute
+from ctxcheck.runner.run import execute
 from generate import generate, write_csv
 from load import load
 
@@ -27,6 +28,14 @@ def store(request: pytest.FixtureRequest, connection: psycopg.Connection, tmp_pa
         write_csv(generate(3000), tmp_path)
         load(connection, tmp_path)
     return str(request.param)
+
+
+def answer(connection: psycopg.Connection, query: CompiledQuery) -> list[tuple[Any, ...]]:
+    with connection.transaction():
+        connection.execute("SET LOCAL TIME ZONE 'UTC'")
+        outcome = execute(connection, query, 30, 100_000)
+    assert outcome.status == "ok", outcome
+    return list(outcome.rows)
 
 
 def ask(
@@ -46,7 +55,7 @@ def ask(
         time_range=TimeRange(start=date(2026, 7, 1), end=date(2026, 10, 1)),
         **extra,
     )
-    return execute(connection, NativeEngine(project).compile(question))
+    return answer(connection, NativeEngine(project).compile(question))
 
 
 def in_q3(column: str) -> str:
@@ -189,4 +198,4 @@ def test_every_saved_question_runs(connection: psycopg.Connection, store: str) -
     for question in PROJECT.questions.values():
         compiled = engine.compile(question)
         assert compiled == engine.compile(question)
-        execute(connection, compiled)
+        answer(connection, compiled)
