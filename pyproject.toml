@@ -19,12 +19,12 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["packages/core/src", "examples/store", "tests"]
-mypy_path = "packages/core/src:examples/store"
+files = ["packages/core/src", "examples/store", "benchmarks", "tests"]
+mypy_path = "packages/core/src:examples/store:benchmarks"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["examples/store"]
+pythonpath = ["examples/store", "benchmarks"]
 addopts = "--strict-markers"
 
 [dependency-groups]

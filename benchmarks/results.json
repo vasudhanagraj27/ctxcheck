@@ -1,0 +1,303 @@
+{
+  "main": [
+    {
+      "case": "cancelled-orders-included",
+      "kind": "bad",
+      "description": "Gross revenue stops excluding cancelled orders.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 48
+    },
+    {
+      "case": "count-distinct-to-count",
+      "kind": "bad",
+      "description": "Customers counts orders instead of distinct customers.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "declared-filter",
+      "kind": "safe",
+      "description": "Units sold ignores single-unit lines, declared.",
+      "expected": "WARN",
+      "verdict": "WARN",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "declared-question-removal",
+      "kind": "safe",
+      "description": "A retired question, declared.",
+      "expected": "WARN",
+      "verdict": "WARN",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "declared-refund-change",
+      "kind": "safe",
+      "description": "The revenue change with every effect declared.",
+      "expected": "WARN",
+      "verdict": "WARN",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "description-edited",
+      "kind": "safe",
+      "description": "A metric description is reworded.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "equivalent-expression",
+      "kind": "safe",
+      "description": "Extra parentheses in a derived metric.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "equivalent-sql",
+      "kind": "safe",
+      "description": "Factors written in the other order.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 48
+    },
+    {
+      "case": "files-reorganized",
+      "kind": "safe",
+      "description": "A question file is renamed.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "filter-removed",
+      "kind": "bad",
+      "description": "Orders counts cancelled orders.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 16
+    },
+    {
+      "case": "join-declared-wrongly",
+      "kind": "bad",
+      "description": "order_items claims order_id is unique, so the refunds join repeats rows.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 2
+    },
+    {
+      "case": "label-changed",
+      "kind": "safe",
+      "description": "A metric label is renamed.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "owner-changed",
+      "kind": "safe",
+      "description": "A metric gets a new owner.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "question-deleted-to-hide",
+      "kind": "bad",
+      "description": "Every effect is declared, but the VIP question is quietly deleted.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "ratio-swapped",
+      "kind": "bad",
+      "description": "Average order value is upside down.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "refunds-dated-by-order",
+      "kind": "bad",
+      "description": "Refunds move from refund date to order date.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 4
+    },
+    {
+      "case": "revenue-effect-on-roas-undeclared",
+      "kind": "bad",
+      "description": "Revenue subtracts refunds; only revenue and aov are declared.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "unit-changed",
+      "kind": "bad",
+      "description": "Ad spend is relabelled from dollars to cents.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 7
+    },
+    {
+      "case": "unused-metric-with-question",
+      "kind": "safe",
+      "description": "A new metric with its own question.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "used-metric-removed",
+      "kind": "bad",
+      "description": "Revenue is deleted while other metrics use it.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "BLOCK",
+      "queries": 21
+    }
+  ],
+  "holdout": [
+    {
+      "case": "average-instead-of-sum",
+      "kind": "bad",
+      "description": "Cost of goods averages instead of adding.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 10
+    },
+    {
+      "case": "channel-means-status",
+      "kind": "bad",
+      "description": "The orders channel dimension points at the status column.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 8
+    },
+    {
+      "case": "channel-quietly-excluded",
+      "kind": "bad",
+      "description": "Ad spend drops the podcast channel.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 14
+    },
+    {
+      "case": "declared-units-doubled",
+      "kind": "safe",
+      "description": "Units are now counted in halves, declared.",
+      "expected": "WARN",
+      "verdict": "WARN",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "discounts-ignored",
+      "kind": "bad",
+      "description": "Revenue stops subtracting discounts.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "filter-that-matches-nothing-yet",
+      "kind": "bad",
+      "description": "Large lines are excluded; today's data has none, so no answer moves.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 48
+    },
+    {
+      "case": "minor-metric-filter-removed",
+      "kind": "bad",
+      "description": "A tier 3 metric loses its filter. The rules only warn.",
+      "expected": "WARN",
+      "verdict": "WARN",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "new-unused-dimension",
+      "kind": "safe",
+      "description": "A table gains a dimension nothing uses.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "question-wording-fixed",
+      "kind": "safe",
+      "description": "Only a question's display text changes. Any edit needs declaring.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 0
+    },
+    {
+      "case": "redundant-filter",
+      "kind": "safe",
+      "description": "A filter that is always true.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 6
+    },
+    {
+      "case": "subtract-zero",
+      "kind": "safe",
+      "description": "An expression that subtracts zero.",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "baseline": "PASS",
+      "queries": 48
+    },
+    {
+      "case": "tier-lowered-to-soften",
+      "kind": "bad",
+      "description": "Revenue change that also lowers the ROAS tier.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 42
+    },
+    {
+      "case": "wrong-metric-declared",
+      "kind": "bad",
+      "description": "The author declares roas while changing revenue.",
+      "expected": "BLOCK",
+      "verdict": "BLOCK",
+      "baseline": "PASS",
+      "queries": 42
+    }
+  ]
+}
