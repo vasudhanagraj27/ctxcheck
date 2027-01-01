@@ -42,7 +42,7 @@ metrics:
 
   - name: revenue
     label: Revenue
-    description: Sales after discounts.
+    description: Sales net of discounts.
     type: derived
     expression: "gross_revenue - discounts"
     owner: finance
