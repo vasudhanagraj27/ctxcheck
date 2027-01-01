@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: Extra parentheses in a derived metric.
+steps:
+- file: metrics/revenue.yml
+  find: '"gross_revenue - discounts"'
+  replace: '"(gross_revenue) - (discounts)"'

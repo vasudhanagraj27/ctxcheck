@@ -1,0 +1,8 @@
+kind: bad
+expected: PASS
+description: Large lines are excluded; today's data has none, so no answer moves.
+steps:
+- file: metrics/revenue.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: "    filters:\n      - \"orders.status = 'completed'\"\n      - \"quantity < 1000\"\n"
+  after: 'name: gross_revenue'

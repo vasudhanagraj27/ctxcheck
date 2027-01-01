@@ -1,0 +1,8 @@
+kind: safe
+expected: PASS
+description: A filter that is always true.
+steps:
+- file: metrics/orders.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: "    filters:\n      - \"orders.status = 'completed'\"\n      - \"quantity > 0\"\n"
+  after: 'name: units_sold'

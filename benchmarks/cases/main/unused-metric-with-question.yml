@@ -1,0 +1,12 @@
+kind: safe
+expected: PASS
+description: A new metric with its own question.
+steps:
+- file: metrics/extra.yml
+  write: "version: 1\nmetrics:\n  - name: net_units\n    label: Net units\n    description: Same as units\
+    \ sold.\n    type: derived\n    expression: units_sold\n    owner: merchandising\n    tier: 3\n  \
+    \  unit: count\n"
+- file: questions/extra.yml
+  write: "version: 1\nquestions:\n  - id: net-units-last-quarter\n    text: How many net units last quarter?\n\
+    \    metrics: [net_units]\n    time_range: {start: \"2026-07-01\", end: \"2026-10-01\"}\n    owner:\
+    \ merchandising\n    tier: 3\n"

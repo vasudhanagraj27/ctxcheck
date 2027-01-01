@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: Factors written in the other order.
+steps:
+- file: metrics/revenue.yml
+  find: unit_price * quantity
+  replace: quantity * unit_price

@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: A metric label is renamed.
+steps:
+- file: metrics/revenue.yml
+  find: 'label: Revenue'
+  replace: 'label: Net sales'

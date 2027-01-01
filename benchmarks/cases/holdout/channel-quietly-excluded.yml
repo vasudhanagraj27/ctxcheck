@@ -1,0 +1,10 @@
+kind: bad
+expected: BLOCK
+description: Ad spend drops the podcast channel.
+steps:
+- file: metrics/marketing.yml
+  find: '    owner: marketing
+
+    '
+  replace: "    filters:\n      - \"channel <> 'podcast'\"\n    owner: marketing\n"
+  after: 'name: ad_spend'

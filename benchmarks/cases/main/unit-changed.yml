@@ -1,0 +1,8 @@
+kind: bad
+expected: BLOCK
+description: Ad spend is relabelled from dollars to cents.
+steps:
+- file: metrics/marketing.yml
+  find: 'unit: usd'
+  replace: 'unit: cents'
+  after: 'name: ad_spend'

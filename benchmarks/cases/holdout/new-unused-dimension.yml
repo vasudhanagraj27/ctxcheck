@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: A table gains a dimension nothing uses.
+steps:
+- file: tables/store.yml
+  find: '      - {name: category, column: category}'
+  replace: "      - {name: category, column: category}\n      - {name: sku, column: product_id}"

@@ -1,0 +1,27 @@
+kind: bad
+expected: BLOCK
+description: Revenue change that also lowers the ROAS tier.
+steps:
+- file: metrics/revenue.yml
+  find: gross_revenue - discounts
+  replace: gross_revenue - discounts - refunds
+- file: metrics/marketing.yml
+  find: 'tier: 1'
+  replace: 'tier: 3'
+  after: 'name: roas'
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: revenue
+
+    - metric: aov
+
+    expected_question_removals: []
+
+    expected_question_changes: []
+
+    '

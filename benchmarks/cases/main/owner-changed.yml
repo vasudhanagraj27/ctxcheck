@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: A metric gets a new owner.
+steps:
+- file: metrics/orders.yml
+  find: 'owner: merchandising'
+  replace: 'owner: operations'

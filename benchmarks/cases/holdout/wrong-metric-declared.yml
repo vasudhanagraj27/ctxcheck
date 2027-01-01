@@ -1,0 +1,21 @@
+kind: bad
+expected: BLOCK
+description: The author declares roas while changing revenue.
+steps:
+- file: metrics/revenue.yml
+  find: gross_revenue - discounts
+  replace: gross_revenue - discounts - refunds
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: roas
+
+    expected_question_removals: []
+
+    expected_question_changes: []
+
+    '

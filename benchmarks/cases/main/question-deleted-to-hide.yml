@@ -1,0 +1,32 @@
+kind: bad
+expected: BLOCK
+description: Every effect is declared, but the VIP question is quietly deleted.
+steps:
+- file: metrics/revenue.yml
+  find: gross_revenue - discounts
+  replace: gross_revenue - discounts - refunds
+- file: questions/leadership.yml
+  cut_from: '  - id: vip-customers-ytd'
+  cut_to: '  - id: aov-last-quarter'
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: revenue
+
+    - metric: aov
+
+    - metric: roas
+
+    - metric: gross_margin
+
+    expected_question_removals: []
+
+    expected_question_changes:
+
+    - top-products-last-quarter
+
+    '

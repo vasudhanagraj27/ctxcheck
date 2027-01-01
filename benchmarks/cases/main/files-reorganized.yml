@@ -1,0 +1,6 @@
+kind: safe
+expected: PASS
+description: A question file is renamed.
+steps:
+- file: questions/finance.yml
+  move_to: questions/money.yml

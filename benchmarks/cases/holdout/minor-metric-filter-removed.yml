@@ -1,0 +1,8 @@
+kind: bad
+expected: WARN
+description: A tier 3 metric loses its filter. The rules only warn.
+steps:
+- file: metrics/orders.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: ''
+  after: 'name: units_sold'

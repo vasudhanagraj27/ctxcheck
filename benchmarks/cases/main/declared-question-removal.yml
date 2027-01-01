@@ -1,0 +1,21 @@
+kind: safe
+expected: WARN
+description: A retired question, declared.
+steps:
+- file: questions/marketing.yml
+  cut_from: '  - id: cac-by-channel'
+  cut_to: '  - id: cac-by-quarter'
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes: []
+
+    expected_question_removals:
+
+    - cac-by-channel
+
+    expected_question_changes: []
+
+    '

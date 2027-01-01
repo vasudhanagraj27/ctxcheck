@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: A metric description is reworded.
+steps:
+- file: metrics/revenue.yml
+  find: Sales after discounts.
+  replace: Sales net of discounts.

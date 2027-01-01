@@ -1,0 +1,7 @@
+kind: bad
+expected: BLOCK
+description: Average order value is upside down.
+steps:
+- file: metrics/orders.yml
+  find: revenue / orders
+  replace: orders / revenue

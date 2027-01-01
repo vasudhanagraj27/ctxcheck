@@ -1,0 +1,8 @@
+kind: bad
+expected: BLOCK
+description: Customers counts orders instead of distinct customers.
+steps:
+- file: metrics/orders.yml
+  find: 'aggregation: count_distinct'
+  replace: 'aggregation: count'
+  after: 'name: customers'

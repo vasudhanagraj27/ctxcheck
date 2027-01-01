@@ -1,0 +1,23 @@
+kind: bad
+expected: BLOCK
+description: Revenue subtracts refunds; only revenue and aov are declared.
+steps:
+- file: metrics/revenue.yml
+  find: gross_revenue - discounts
+  replace: gross_revenue - discounts - refunds
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: revenue
+
+    - metric: aov
+
+    expected_question_removals: []
+
+    expected_question_changes: []
+
+    '

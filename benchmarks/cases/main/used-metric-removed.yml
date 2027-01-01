@@ -1,0 +1,9 @@
+kind: bad
+expected: BLOCK
+description: Revenue is deleted while other metrics use it.
+steps:
+- file: metrics/revenue.yml
+  cut_from: '  - name: revenue
+
+    '
+  cut_to: '  - name: cogs'

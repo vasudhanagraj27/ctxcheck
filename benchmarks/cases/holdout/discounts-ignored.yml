@@ -1,0 +1,7 @@
+kind: bad
+expected: BLOCK
+description: Revenue stops subtracting discounts.
+steps:
+- file: metrics/revenue.yml
+  find: '"gross_revenue - discounts"'
+  replace: '"gross_revenue"'

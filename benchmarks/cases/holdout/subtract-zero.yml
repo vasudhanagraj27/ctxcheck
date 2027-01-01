@@ -1,0 +1,7 @@
+kind: safe
+expected: PASS
+description: An expression that subtracts zero.
+steps:
+- file: metrics/revenue.yml
+  find: '"unit_price * quantity"'
+  replace: '"unit_price * quantity - 0"'

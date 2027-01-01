@@ -1,0 +1,21 @@
+kind: safe
+expected: WARN
+description: Units are now counted in halves, declared.
+steps:
+- file: metrics/orders.yml
+  find: 'sql: "quantity"'
+  replace: 'sql: "quantity * 2"'
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: units_sold
+
+    expected_question_removals: []
+
+    expected_question_changes: []
+
+    '

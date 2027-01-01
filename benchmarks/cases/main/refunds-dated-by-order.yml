@@ -1,0 +1,7 @@
+kind: bad
+expected: BLOCK
+description: Refunds move from refund date to order date.
+steps:
+- file: metrics/revenue.yml
+  find: 'time_dimension: refunds.refunded_at'
+  replace: 'time_dimension: orders.ordered_at'

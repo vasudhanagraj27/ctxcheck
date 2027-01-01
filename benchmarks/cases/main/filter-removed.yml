@@ -1,0 +1,8 @@
+kind: bad
+expected: BLOCK
+description: Orders counts cancelled orders.
+steps:
+- file: metrics/orders.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: ''
+  after: 'name: orders'

@@ -1,0 +1,7 @@
+kind: safe
+expected: BLOCK
+description: Only a question's display text changes. Any edit needs declaring.
+steps:
+- file: questions/finance.yml
+  find: What was revenue last quarter?
+  replace: What was last quarter's revenue?

@@ -1,0 +1,31 @@
+kind: safe
+expected: WARN
+description: The revenue change with every effect declared.
+steps:
+- file: metrics/revenue.yml
+  find: gross_revenue - discounts
+  replace: gross_revenue - discounts - refunds
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: revenue
+
+    - metric: aov
+
+    - metric: roas
+
+    - metric: gross_margin
+
+    expected_question_removals: []
+
+    expected_question_changes:
+
+    - vip-customers-ytd
+
+    - top-products-last-quarter
+
+    '

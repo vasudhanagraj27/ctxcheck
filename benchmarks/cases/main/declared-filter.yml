@@ -1,0 +1,22 @@
+kind: safe
+expected: WARN
+description: Units sold ignores single-unit lines, declared.
+steps:
+- file: metrics/orders.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: "    filters:\n      - \"orders.status = 'completed'\"\n      - \"quantity > 1\"\n"
+  after: 'name: units_sold'
+- file: ctxcheck-intent.yml
+  write: 'version: 1
+
+    reason: Declared by the author.
+
+    expected_changes:
+
+    - metric: units_sold
+
+    expected_question_removals: []
+
+    expected_question_changes: []
+
+    '

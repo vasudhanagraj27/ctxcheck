@@ -1,0 +1,7 @@
+kind: bad
+expected: BLOCK
+description: The orders channel dimension points at the status column.
+steps:
+- file: tables/store.yml
+  find: '{name: channel, column: channel}'
+  replace: '{name: channel, column: status}'

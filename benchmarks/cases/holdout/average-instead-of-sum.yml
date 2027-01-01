@@ -1,0 +1,8 @@
+kind: bad
+expected: BLOCK
+description: Cost of goods averages instead of adding.
+steps:
+- file: metrics/revenue.yml
+  find: 'aggregation: sum'
+  replace: 'aggregation: avg'
+  after: 'name: cogs'

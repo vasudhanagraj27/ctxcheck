@@ -1,0 +1,7 @@
+kind: bad
+expected: BLOCK
+description: order_items claims order_id is unique, so the refunds join repeats rows.
+steps:
+- file: tables/store.yml
+  find: 'primary_key: order_item_id'
+  replace: 'primary_key: order_id'

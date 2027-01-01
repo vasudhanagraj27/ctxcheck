@@ -1,0 +1,8 @@
+kind: bad
+expected: BLOCK
+description: Gross revenue stops excluding cancelled orders.
+steps:
+- file: metrics/revenue.yml
+  find: "    filters:\n      - \"orders.status = 'completed'\"\n"
+  replace: ''
+  after: 'name: gross_revenue'
