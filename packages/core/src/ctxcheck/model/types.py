@@ -48,6 +48,7 @@ class Metric(Strict):
     time_dimension: str | None = None
     filters: tuple[str, ...] = ()
     expression: str | None = None
+    renamed_from: Name | None = None
 
     @model_validator(mode="after")
     def fields_match_type(self) -> "Metric":

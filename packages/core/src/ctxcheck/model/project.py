@@ -1,6 +1,6 @@
 """A validated project, and how its metrics depend on each other and reach dimensions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ctxcheck.model.sqlcheck import column_refs, parse_derived
 from ctxcheck.model.types import TIME_GRAINS, Join, Metric, Question, Table
@@ -15,6 +15,9 @@ class Project:
     tables: dict[str, Table]
     metrics: dict[str, Metric]
     questions: dict[str, Question]
+    # Filled only by lenient loading: what cannot work in this version, and why.
+    broken_metrics: dict[str, tuple[Metric, str]] = field(default_factory=dict)
+    broken_questions: dict[str, tuple[Question, str]] = field(default_factory=dict)
 
     def inputs(self, metric: str) -> list[str]:
         """Metrics a derived metric reads directly."""

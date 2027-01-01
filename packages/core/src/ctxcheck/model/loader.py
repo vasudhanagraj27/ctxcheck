@@ -58,7 +58,12 @@ def _read_all(root: Path) -> tuple[list[tuple[str, yamlsource.Source, Any]], lis
     return parsed, problems
 
 
-def load_project(root: Path) -> Project:
+def load_project(root: Path, lenient: bool = False) -> Project:
+    """With lenient, metrics and questions that cannot work are set aside instead of raising.
+
+    That is for the version under review, where breakage is a finding. Unreadable files and
+    bad tables still raise.
+    """
     parsed, problems = _read_all(root)
     if problems:
         raise DefinitionError(problems)
@@ -85,18 +90,35 @@ def load_project(root: Path) -> Project:
             where[directory, key] = (source, path)
 
     project = Project(tables, metrics, questions)
+    failed: dict[tuple[str, str], str] = {}
 
     def report(kind: str, key: str, suffix: Sequence[str | int], message: str) -> None:
         source, path = where[kind, key]
+        failed.setdefault((kind, key), message)
         problems.append(source.problem((*path, *suffix), f"{key}: {message}"))
 
     _check_tables(project, report)
-    if not problems:
-        _check_metrics(project, report)
-    if not problems:
-        _check_questions(project, report)
     if problems:
         raise DefinitionError(problems)
+
+    # Removing a broken metric can break the ones built on it, so repeat until none are left.
+    while True:
+        failed.clear()
+        _check_metrics(project, report)
+        if not failed:
+            break
+        if not lenient:
+            raise DefinitionError(problems)
+        for (_, name), message in failed.items():
+            project.broken_metrics[name] = (metrics.pop(name), message)
+
+    failed.clear()
+    _check_questions(project, report)
+    if failed:
+        if not lenient:
+            raise DefinitionError(problems)
+        for (_, key), message in failed.items():
+            project.broken_questions[key] = (questions.pop(key), message)
     return project
 
 
