@@ -10,7 +10,7 @@ runs your saved questions against the old and new definitions and blocks what no
 ## What it looks like
 
 From the report on a [pull request that gets blocked](https://github.com/vasudhanagraj27/ctxcheck/pull/1),
-on synthetic data:
+on the generated example store:
 
 > ## ctxcheck: BLOCK
 > 21 saved question(s) run, 21 with different answers.
@@ -109,7 +109,7 @@ Design decisions: [docs/decisions/](docs/decisions/).
 | Safe changes wrongly blocked, all cases | 1 of 15 | 0 of 15 |
 
 The baseline validates the files and runs one query on each edited metric. The cases are
-synthetic, few, and written by the author of the tool, so **they do not show accuracy on real
+few, use the generated example store, and were written by the author of the tool, so **they do not show accuracy on real
 projects**. Misses are listed in [benchmarks/results.md](benchmarks/results.md).
 
 Reproduce (loads the example store into the database above, replacing those tables):
@@ -126,18 +126,12 @@ uv run python benchmarks/run.py
 - Only saved questions are checked.
 - Rewording a saved question counts as editing it and must be declared.
 - No web interface, API, approvals or history.
-- Tried only on synthetic data. Pull requests from forks have not been tested.
+- Tried only on the generated example store. Pull requests from forks have not been tested.
 
 ## Security
 
 Definitions contain SQL and may come from an unreviewed pull request. See
 [docs/security.md](docs/security.md).
-
-## How it was built
-
-Built with AI coding tools. The checks on that work are in the repository: totals worked by hand
-for a 20-order dataset, all 15 example metrics compared with separately written SQL on a real
-PostgreSQL, benchmark expectations committed before the first run, and CI on pushes and pull requests.
 
 ## Contributing
 
