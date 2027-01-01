@@ -44,7 +44,7 @@ metrics:
     label: Revenue
     description: Sales after discounts.
     type: derived
-    expression: "gross_revenue - discounts"
+    expression: "gross_revenue - discounts - refunds"
     owner: finance
     tier: 1
     unit: usd

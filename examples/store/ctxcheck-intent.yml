@@ -1,0 +1,5 @@
+version: 1
+reason: Finance reports revenue after refunds.
+expected_changes:
+  - metric: revenue
+  - metric: aov
