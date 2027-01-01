@@ -13,6 +13,7 @@ from ctxcheck.model import gitsource
 from ctxcheck.model.config import load_intent, load_policy
 from ctxcheck.model.errors import DefinitionError
 from ctxcheck.model.loader import load_project
+from ctxcheck.policy.decisions import validate_decisions
 from ctxcheck.report.markdown import render as to_markdown
 
 EXIT_INVALID = 3
@@ -39,7 +40,7 @@ def validate(
     """Check definitions and saved questions."""
     try:
         project = load_project(path)
-        load_policy(path)
+        validate_decisions(load_policy(path), project)
         load_intent(path)
     except DefinitionError as error:
         for problem in error.problems:

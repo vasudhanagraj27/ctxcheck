@@ -18,13 +18,15 @@ END = datetime(2026, 10, 1, tzinfo=UTC)  # exclusive
 SIZES = {"demo": 10_000, "large": 100_000}
 
 # "organic" sells without any ad spend; "podcast" spends without any sales.
+# The spend levels are chosen for the demo: last quarter's blended return on ad spend sits just
+# above 3.0, so a change that lowers revenue by a few percent takes it below.
 SALES_CHANNELS = ("paid_search", "paid_social", "email", "affiliate", "organic")
 SPEND_CENTS_PER_ORDER = {
-    "paid_search": 2600,
-    "paid_social": 2200,
-    "email": 300,
-    "affiliate": 900,
-    "podcast": 500,
+    "paid_search": 12000,
+    "paid_social": 10100,
+    "email": 1400,
+    "affiliate": 4100,
+    "podcast": 2300,
 }
 CATEGORIES = ("apparel", "footwear", "accessories", "home")
 

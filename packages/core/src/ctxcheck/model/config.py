@@ -1,5 +1,6 @@
 """The policy and the author's declared intent."""
 
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
@@ -24,11 +25,25 @@ class ReportSettings(Strict):
     hide_dimensions: tuple[Name, ...] = ()
 
 
+class Decision(Strict):
+    """A fixed business rule over one number from a saved question."""
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,99}$")
+    text: str
+    question: str
+    metric: Name
+    op: Literal[">", ">=", "<", "<="]
+    threshold: Decimal
+    then: str
+    otherwise: str
+
+
 class Policy(Strict):
     version: Literal[1] = 1
     limits: LimitSettings = LimitSettings()
     default_tolerance: Tolerance = Tolerance()
     report: ReportSettings = ReportSettings()
+    decisions: tuple[Decision, ...] = ()
 
 
 class ExpectedChange(Strict):

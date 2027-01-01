@@ -23,6 +23,15 @@ def render(report: dict[str, Any]) -> str:
         f"{report['questions_run']} saved question(s) run, "
         f"{len(report['questions'])} with different answers."
     )
+    for decision in report.get("decisions", []):
+        flipped = decision["before"] != decision["after"]
+        lines += [
+            "",
+            f"**{'Decision changed' if flipped else 'Decision unchanged'}:** "
+            f"{escape(decision['text'])} {escape(decision['before'])} → "
+            f"{escape(decision['after'])} ({escape(decision['metric'])} "
+            f"{escape(decision['before_value'])} → {escape(decision['after_value'])})",
+        ]
     if report["could_affect"]:
         lines += ["", "**Could be affected:** "]
         lines[-1] += ", ".join(

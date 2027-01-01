@@ -6,3 +6,12 @@ limits:
 report:
   max_rows: 10
   hide_dimensions: []
+decisions:
+  - id: ad-budget
+    text: Should we increase ad spend?
+    question: roas-last-quarter
+    metric: roas
+    op: ">="
+    threshold: 3.0
+    then: Increase ad spend
+    otherwise: Hold ad spend
