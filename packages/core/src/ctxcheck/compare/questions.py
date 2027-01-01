@@ -1,6 +1,7 @@
 """Run the selected questions on both versions and compare."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 
 from ctxcheck.compare.answers import AnswerDiff, compare_answers
 from ctxcheck.engine.base import CompiledQuery
@@ -42,6 +43,28 @@ def _compile(project: Project, question: Question) -> CompiledQuery | str:
         return str(error)
 
 
+def _renamed(question: Question, renames: dict[str, str]) -> Question:
+    """The same question in the new version's metric names."""
+    return question.model_copy(
+        update={
+            "metrics": tuple(renames.get(m, m) for m in question.metrics),
+            "having": tuple(
+                h.model_copy(update={"metric": renames.get(h.metric, h.metric)})
+                for h in question.having
+            ),
+        }
+    )
+
+
+def _tolerance(base: Question, head: Question | None, default: Tolerance | None) -> Tolerance:
+    """The stricter of the two versions, so a change cannot loosen its own check."""
+    sides = [q.tolerance or default or Tolerance() for q in (base, head) if q is not None]
+    return Tolerance(
+        relative=min(t.relative or Decimal(0) for t in sides),
+        absolute=min(t.absolute or Decimal(0) for t in sides),
+    )
+
+
 def check_answers(
     base: Project,
     head: Project,
@@ -53,6 +76,7 @@ def check_answers(
     connect: Connect = connect_to,
 ) -> Results:
     head_questions = {**head.questions, **{k: q for k, (q, _) in head.broken_questions.items()}}
+    renames = {c.fields[0]: c.name for c in diff.metrics if c.kind == "renamed"}
     keys = set(diff.selected)
     if everything:
         keys |= set(base.questions) | set(head_questions)
@@ -62,9 +86,11 @@ def check_answers(
     for key in sorted(keys):
         # The base wording is used on both sides, so an edited question cannot hide a change.
         question = base.questions.get(key) or head_questions[key]
-        old = _compile(base, question) if key in base.questions else None
-        assert not isinstance(old, str), old  # the base version was loaded strictly
-        new = _compile(head, question)
+        old: CompiledQuery | str | None = _compile(base, question)
+        if isinstance(old, str):
+            assert key not in base.questions, old  # the base version was loaded strictly
+            old = None  # a new question about something the base version does not have
+        new = _compile(head, _renamed(question, renames))
         planned.append((question, old, new))
         queries += [q for q in (old, new) if isinstance(q, CompiledQuery)]
 
@@ -87,7 +113,7 @@ def check_answers(
                 after.rows,
                 len(question.dimensions),
                 question.metrics,
-                question.tolerance or default_tolerance or Tolerance(),
+                _tolerance(question, head_questions.get(question.id), default_tolerance),
                 new_unit,
             )
         results.append(

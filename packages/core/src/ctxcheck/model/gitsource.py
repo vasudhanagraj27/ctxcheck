@@ -3,9 +3,12 @@
 import subprocess
 from pathlib import Path, PurePosixPath
 
+from ctxcheck.model.config import INTENT_FILE, POLICY_FILE
 from ctxcheck.model.errors import DefinitionError, Problem
 from ctxcheck.model.loader import DIRECTORIES
 from ctxcheck.model.yamlsource import MAX_FILE_BYTES, MAX_FILES
+
+ROOT_FILES = (POLICY_FILE, INTENT_FILE)
 
 
 def _fail(where: str, message: str) -> DefinitionError:
@@ -36,7 +39,7 @@ def export(repository: Path, commit: str, project_path: str, target: Path) -> No
     base = PurePosixPath(project_path)
     if base.is_absolute() or ".." in base.parts:
         raise _fail(project_path, "must be a folder inside the repository")
-    folders = [str(base / name) for name in DIRECTORIES]
+    folders = [str(base / name) for name in (*DIRECTORIES, *ROOT_FILES)]
     listing = _git(repository, "ls-tree", "-r", "-z", "--full-tree", commit, "--", *folders)
     entries = [e for e in listing.decode("utf-8", "surrogateescape").split("\0") if e]
     if len(entries) > MAX_FILES:
@@ -47,8 +50,9 @@ def export(repository: Path, commit: str, project_path: str, target: Path) -> No
         meta, path = entry.split("\t", 1)
         mode, kind, blob = meta.split()
         relative = PurePosixPath(path).relative_to(base)
-        # Only plain files directly inside a definitions folder. Links are refused.
-        if len(relative.parts) != 2 or relative.suffix not in (".yml", ".yaml"):
+        # Only plain files directly inside a definitions folder, plus the two named files.
+        in_folder = len(relative.parts) == 2 and relative.suffix in (".yml", ".yaml")
+        if not in_folder and str(relative) not in ROOT_FILES:
             continue
         if kind != "blob" or mode == "120000":
             raise _fail(path, "must be a regular file, not a link")

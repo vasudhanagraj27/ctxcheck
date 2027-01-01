@@ -12,6 +12,8 @@ uv run mypy
 uv run pytest
 uv run python examples/store/generate.py --size demo --out data/demo
 uv run python examples/store/load.py data/demo
+uv run ctxcheck validate --path examples/store
+uv run ctxcheck check --base main --head HEAD --path examples/store
 ```
 
 The load and database tests read `CTXCHECK_DATABASE_URL`. They drop and recreate the six

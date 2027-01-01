@@ -166,3 +166,70 @@ def test_validate_command_exit_codes(project: Path) -> None:
     assert (ok.exit_code, "15 metrics" in ok.output) == (0, True)
     edit(project, "metrics/revenue.yml", "tier: 1", "tier: 9")
     assert CliRunner().invoke(app, ["validate", "--path", str(project)]).exit_code == 3
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new", "message"),
+    [
+        ("tables/store.yml", "primary_key: order_item_id", "primary_key: nope", "primary key"),
+        ("tables/store.yml", "name: category, column: category", "name: category, column: x",
+         "unknown column 'x'"),
+        ("tables/store.yml", "name: category,", "name: month,", "'month' is reserved"),
+        ("tables/store.yml", "to: products,", "to: nowhere,", "unknown table 'nowhere'"),
+        ("tables/store.yml", "column: product_id, rel", "column: nope, rel", "unknown column"),
+        ("metrics/revenue.yml", 'sql: "discount"', 'sql: "shops.discount"', "unknown table"),
+        ("metrics/revenue.yml", 'sql: "discount"', 'sql: "ad_spend.amount"', "cannot be reached"),
+        ("metrics/revenue.yml", "name: refunds", "name: discounts", "defined twice"),
+        ("metrics/revenue.yml", "    aggregation: sum\n", "", "missing: aggregation"),
+        ("metrics/revenue.yml", "type: derived", "type: derived\n    table: orders",
+         "cannot have: table"),
+        ("metrics/revenue.yml", "    type: aggregate\n",
+         "    type: aggregate\n    expression: orders\n", "cannot have an expression"),
+        ("metrics/revenue.yml", '    expression: "gross_revenue - discounts"\n', "",
+         "missing: expression"),
+        ("metrics/revenue.yml", '"gross_revenue - discounts"', "\"'x'\"", "text values"),
+        ("metrics/revenue.yml", '"gross_revenue - discounts"', '"orders.discounts"', "qualified"),
+        ("questions/finance.yml", 'end: "2026-10-01"', 'end: "2026-01-01"', "before end"),
+        ("questions/finance.yml", "filters: []",
+         "filters: [{dimension: channel, op: in, value: email}]", "take a list"),
+        ("questions/finance.yml", "filters: []",
+         "filters: [{dimension: month, op: '=', value: x}]", "use time_range"),
+        ("questions/finance.yml", "having: []",
+         "having: [{metric: aov, op: '>', value: 1}]", "having must use"),
+    ],
+)  # fmt: skip
+def test_each_validation_rule(project: Path, file: str, old: str, new: str, message: str) -> None:
+    edit(project, file, old, new)
+    assert message in problems(project)
+
+
+def test_missing_folder_and_too_many_files(project: Path) -> None:
+    for index in range(201):
+        (project / "metrics" / f"extra{index}.yml").write_text("version: 1\nmetrics: []\n")
+    assert "more than 200" in problems(project)
+    shutil.rmtree(project / "questions")
+    assert "questions:1: directory is missing" in problems(project)
+
+
+def test_folder_that_links_outside_is_rejected(
+    project: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    outside = tmp_path_factory.mktemp("elsewhere")
+    shutil.rmtree(project / "questions")
+    (project / "questions").symlink_to(outside)
+    assert "points outside the project" in problems(project)
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("ctxcheck.yml", "version: 1\nlimits: {row_limit: 0}\n"),
+        ("ctxcheck-intent.yml", "version: 1\nexpected_changes: []\n"),
+    ],
+)
+def test_bad_policy_or_intent_is_invalid_configuration(
+    project: Path, name: str, content: str
+) -> None:
+    (project / name).write_text(content)
+    done = CliRunner().invoke(app, ["validate", "--path", str(project)])
+    assert done.exit_code == 3 and name in done.output

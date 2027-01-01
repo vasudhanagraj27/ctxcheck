@@ -44,7 +44,10 @@ def _read_all(root: Path) -> tuple[list[tuple[str, yamlsource.Source, Any]], lis
                 (directory, p) for p in sorted(folder.iterdir()) if p.suffix in (".yml", ".yaml")
             ]
     if len(files) > yamlsource.MAX_FILES:
-        return [], [Problem(".", 1, f"more than {yamlsource.MAX_FILES} definition files")]
+        return [], [
+            *problems,
+            Problem(".", 1, f"more than {yamlsource.MAX_FILES} definition files"),
+        ]
     for directory, path in files:
         try:
             source = yamlsource.read(path, root)

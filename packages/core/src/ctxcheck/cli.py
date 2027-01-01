@@ -1,15 +1,28 @@
+import json
+import os
 import tempfile
+from enum import StrEnum
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
+from ctxcheck.check import check as run_check
 from ctxcheck.graph.diff import Diff, compare
 from ctxcheck.model import gitsource
+from ctxcheck.model.config import load_intent, load_policy
 from ctxcheck.model.errors import DefinitionError
 from ctxcheck.model.loader import load_project
+from ctxcheck.report.markdown import render as to_markdown
 
 EXIT_INVALID = 3
+EXIT_CODES = {"PASS": 0, "WARN": 0, "BLOCK": 1, "NOT_VERIFIED": 2}
+
+
+class Format(StrEnum):
+    markdown = "markdown"
+    json = "json"
+
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -26,6 +39,8 @@ def validate(
     """Check definitions and saved questions."""
     try:
         project = load_project(path)
+        load_policy(path)
+        load_intent(path)
     except DefinitionError as error:
         for problem in error.problems:
             typer.echo(str(problem), err=True)
@@ -87,3 +102,60 @@ def diff(
             typer.echo(str(problem), err=True)
         raise typer.Exit(EXIT_INVALID) from error
     typer.echo("\n".join(_describe(result)))
+
+
+@app.command()
+def check(
+    base: Annotated[str, typer.Option(help="Commit or branch before the change.")],
+    head: Annotated[str, typer.Option(help="Commit or branch with the change.")] = "HEAD",
+    path: Annotated[str, typer.Option(help="Project folder inside the repository.")] = ".",
+    repo: Annotated[Path, typer.Option(help="Git repository.")] = Path("."),
+    output: Annotated[Format, typer.Option("--format")] = Format.markdown,
+    out: Annotated[Path | None, typer.Option(help="Write here instead of the screen.")] = None,
+    everything: Annotated[bool, typer.Option("--all", help="Run every saved question.")] = False,
+    fail_on_warn: Annotated[bool, typer.Option(help="Exit 1 on WARN.")] = False,
+) -> None:
+    """Run saved questions on both versions and give a verdict."""
+    url = os.environ.get("CTXCHECK_DATABASE_URL")
+    if not url:
+        typer.echo("CTXCHECK_DATABASE_URL is not set", err=True)
+        raise typer.Exit(EXIT_INVALID)
+    try:
+        report = run_check(repo, path, base, head, url, everything)
+    except DefinitionError as error:
+        for problem in error.problems:
+            typer.echo(str(problem), err=True)
+        raise typer.Exit(EXIT_INVALID) from error
+    text = _write(report, output)
+    if out:
+        out.write_text(text, encoding="utf-8")
+        typer.echo(f"{report['verdict']}: report written to {out}")
+    else:
+        typer.echo(text)
+    code = EXIT_CODES[report["verdict"]]
+    if fail_on_warn and report["verdict"] == "WARN":
+        code = 1
+    raise typer.Exit(code)
+
+
+def _write(report: dict[str, Any], output: Format) -> str:
+    if output is Format.json:
+        return json.dumps(report, indent=2) + "\n"
+    return to_markdown(report)
+
+
+@app.command()
+def render(
+    report: Path,
+    output: Annotated[Format, typer.Option("--format")] = Format.markdown,
+) -> None:
+    """Turn a saved JSON report into another format."""
+    try:
+        data = json.loads(report.read_text(encoding="utf-8"))
+        if data["format_version"] != 1:
+            raise ValueError("unsupported report format")
+        text = _write(data, output)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        typer.echo(f"{report}: not a ctxcheck report", err=True)
+        raise typer.Exit(EXIT_INVALID) from error
+    typer.echo(text)
