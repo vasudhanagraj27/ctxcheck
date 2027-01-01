@@ -25,7 +25,8 @@ class Format(StrEnum):
     json = "json"
 
 
-app = typer.Typer(no_args_is_help=True, add_completion=False)
+# Crash reports must not print local variables: one of them holds the database address.
+app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 
 
 @app.callback()
@@ -127,6 +128,10 @@ def check(
         for problem in error.problems:
             typer.echo(str(problem), err=True)
         raise typer.Exit(EXIT_INVALID) from error
+    except Exception as error:
+        # Only the type: a driver's message can quote the address. The check did not finish.
+        typer.echo(f"the check could not finish ({type(error).__name__})", err=True)
+        raise typer.Exit(EXIT_CODES["NOT_VERIFIED"]) from None
     text = _write(report, output)
     if out:
         out.write_text(text, encoding="utf-8")

@@ -1,0 +1,8 @@
+# These decide what gets checked and how. Changes need their owner's approval.
+/.github/                  @vasudhanagraj27
+/action/                   @vasudhanagraj27
+/packages/                 @vasudhanagraj27
+/examples/store/metrics/   @vasudhanagraj27
+/examples/store/tables/    @vasudhanagraj27
+/examples/store/questions/ @vasudhanagraj27
+/examples/store/ctxcheck.yml @vasudhanagraj27

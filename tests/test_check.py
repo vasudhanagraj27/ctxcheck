@@ -309,3 +309,12 @@ def test_fail_on_warn_and_printed_output(repository: Path, url: str) -> None:
     warned = CliRunner().invoke(app, args)
     assert warned.exit_code == 0 and "## ctxcheck: WARN" in warned.output
     assert CliRunner().invoke(app, [*args, "--fail-on-warn"]).exit_code == 1
+
+
+def test_a_crash_never_prints_the_database_address(repository: Path) -> None:
+    commit(repository, REFUNDS, intent=INTENT)
+    args = ["check", "--repo", str(repository), "--base", "main", "--head", "change"]
+    url = "postgresql://user:hunter2@[broken"
+    done = CliRunner().invoke(app, args, env={"CTXCHECK_DATABASE_URL": url})
+    assert done.exit_code == 2, done.output
+    assert "hunter2" not in done.output and "could not finish" in done.output

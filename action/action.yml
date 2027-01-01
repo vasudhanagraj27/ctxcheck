@@ -1,0 +1,98 @@
+name: ctxcheck
+description: Show which business answers a definition change would alter.
+inputs:
+  path:
+    description: Project folder (with tables, metrics and questions) inside the repository.
+    default: "."
+  repository:
+    description: Folder holding the checked-out repository.
+    default: "."
+  base:
+    description: Commit before the change. The default suits a pull request merge commit.
+    default: "HEAD^1"
+  head:
+    description: Commit with the change.
+    default: "HEAD"
+  fail-on-warn:
+    description: Also fail on WARN.
+    default: "false"
+  comment:
+    description: Post the report on the pull request.
+    default: "true"
+  github-token:
+    description: Token used for the comment.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: "0.14.0"
+        enable-cache: false
+
+    # Inputs reach the script as variables, never as text inside it.
+    - id: check
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.path }}
+        REPOSITORY: ${{ inputs.repository }}
+        BASE_REF: ${{ inputs.base }}
+        HEAD_REF: ${{ inputs.head }}
+        FAIL_ON_WARN: ${{ inputs.fail-on-warn }}
+      run: |
+        work="$RUNNER_TEMP/ctxcheck"
+        rm -rf "$work" && mkdir -p "$work"
+        ctxcheck() {
+          uv run --quiet --project "$GITHUB_ACTION_PATH/.." --locked --no-dev --package ctxcheck \
+            ctxcheck "$@"
+        }
+        flags=()
+        if [ "$FAIL_ON_WARN" = "true" ]; then flags+=(--fail-on-warn); fi
+        code=0
+        ctxcheck check --repo "$REPOSITORY" --path "$PROJECT_PATH" \
+          --base "$BASE_REF" --head "$HEAD_REF" --format json --out "$work/report.json" \
+          "${flags[@]}" 2> "$work/errors.txt" || code=$?
+        if [ -f "$work/report.json" ]; then
+          ctxcheck render "$work/report.json" > "$work/report.md"
+        else
+          # Indented, so that nothing in an error message is read as Markdown.
+          { printf '## ctxcheck: could not run\n\n'; sed 's/^/    /' "$work/errors.txt"; } \
+            > "$work/report.md"
+        fi
+        cat "$work/errors.txt" >&2
+        cat "$work/report.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ctxcheck-report
+        path: ${{ runner.temp }}/ctxcheck/report.json
+        if-no-files-found: ignore
+        overwrite: true
+
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
+      run: |
+        work="$RUNNER_TEMP/ctxcheck"
+        marker='<!-- ctxcheck -->'
+        { echo "$marker"; head -c 60000 "$work/report.md"; } > "$work/comment.md"
+        post() {
+          # Only a comment this workflow wrote is ever updated.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id") || return 1
+          id=$(printf '%s' "$id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$work/comment.md" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" -F body=@"$work/comment.md" > /dev/null
+          fi
+        }
+        post || echo "::warning::Could not post a comment (expected for forks). See the job summary."
+
+    - shell: bash
+      env:
+        CODE: ${{ steps.check.outputs.code }}
+      run: exit "$CODE"
