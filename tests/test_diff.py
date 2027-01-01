@@ -10,15 +10,15 @@ from ctxcheck.graph.diff import Change, Diff, compare
 from ctxcheck.model.loader import load_project
 from typer.testing import CliRunner
 
-STORE = Path(__file__).parents[1] / "examples" / "store"
-BASE = load_project(STORE)
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
+BASE = load_project(DEFINITIONS)
 DEMO = ("metrics/revenue.yml", "gross_revenue - discounts", "gross_revenue - discounts - refunds")
 
 
 def changed(tmp_path: Path, *edits: tuple[str, str, str]) -> Diff:
     root = tmp_path / "head"
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, root / folder)
+        shutil.copytree(DEFINITIONS / folder, root / folder)
     for file, old, new in edits:
         text = (root / file).read_text()
         assert old in text, old
@@ -92,7 +92,7 @@ def test_dimension_change_selects_only_the_questions_that_use_it(tmp_path: Path)
 
 
 def test_removing_a_used_metric_reports_what_breaks(tmp_path: Path) -> None:
-    text = (STORE / "metrics" / "revenue.yml").read_text()
+    text = (DEFINITIONS / "metrics" / "revenue.yml").read_text()
     start = text.index("  - name: revenue\n")
     block = text[start : text.index("  - name: cogs")]
     result = changed(tmp_path, ("metrics/revenue.yml", block, ""))
@@ -104,7 +104,7 @@ def test_removing_a_used_metric_reports_what_breaks(tmp_path: Path) -> None:
 
 
 def test_removed_question_is_reported_and_can_leave_a_gap(tmp_path: Path) -> None:
-    text = (STORE / "questions" / "marketing.yml").read_text()
+    text = (DEFINITIONS / "questions" / "marketing.yml").read_text()
     start = text.index("  - id: cac-by-channel")
     block = text[start : text.index("  - id: new-customers-by-channel")]
     result = changed(tmp_path, ("questions/marketing.yml", block, ""))
@@ -143,7 +143,7 @@ def git(repository: Path, *args: str) -> None:
 @pytest.fixture
 def repository(tmp_path: Path) -> Path:
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, tmp_path / "store" / folder)
+        shutil.copytree(DEFINITIONS / folder, tmp_path / "store" / folder)
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "base")

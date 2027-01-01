@@ -1,0 +1,111 @@
+version: 1
+questions:
+  - id: roas-by-channel-last-quarter
+    text: What was return on ad spend by channel last quarter?
+    metrics: [roas]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: roas-last-quarter
+    text: What was return on ad spend last quarter?
+    metrics: [roas]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: roas-by-month-ytd
+    text: What is return on ad spend by month this year?
+    metrics: [roas]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: ad-spend-by-channel
+    text: What did we spend by channel last quarter?
+    metrics: [ad_spend]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: ad-spend-by-month
+    text: What did we spend by month this year?
+    metrics: [ad_spend]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: cac-by-channel
+    text: What was acquisition cost by channel last quarter?
+    metrics: [cac]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: cac-by-quarter
+    text: What is acquisition cost by quarter this year?
+    metrics: [cac]
+    dimensions: [quarter]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: new-customers-by-channel
+    text: How many new customers did each channel bring?
+    metrics: [new_customers]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: revenue-by-channel
+    text: What was revenue by channel last quarter?
+    metrics: [revenue]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: marketing
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: orders-email-last-quarter
+    text: How many orders came from email last quarter?
+    metrics: [orders]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: [{dimension: channel, op: '=', value: email}]
+    having: []
+    owner: marketing
+    tier: 3
+    tolerance: {relative: 0.001}

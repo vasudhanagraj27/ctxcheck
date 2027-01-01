@@ -1,0 +1,111 @@
+version: 1
+questions:
+  - id: revenue-last-quarter
+    text: What was revenue last quarter?
+    metrics: [revenue]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: revenue-by-month-ytd
+    text: What is revenue by month this year?
+    metrics: [revenue]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: gross-and-discounts-last-quarter
+    text: What were gross revenue and discounts last quarter?
+    metrics: [gross_revenue, discounts]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: refunds-by-month-ytd
+    text: What were refunds by month this year?
+    metrics: [refunds]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: margin-by-month-ytd
+    text: What is gross margin by month this year?
+    metrics: [gross_margin]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: margin-last-quarter
+    text: What was gross margin last quarter?
+    metrics: [gross_margin]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: cogs-by-quarter
+    text: What was cost of goods by quarter last year?
+    metrics: [cogs]
+    dimensions: [quarter]
+    time_range: {start: "2025-01-01", end: "2026-01-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: discount-rate-by-month
+    text: What is the discount rate by month this year?
+    metrics: [discount_rate]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: revenue-by-quarter-last-year
+    text: What was revenue by quarter last year?
+    metrics: [revenue]
+    dimensions: [quarter]
+    time_range: {start: "2025-01-01", end: "2026-01-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: refunds-by-category-last-quarter
+    text: What were refunds by category last quarter?
+    metrics: [refunds]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: finance
+    tier: 2
+    tolerance: {relative: 0.001}

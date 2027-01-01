@@ -1,0 +1,111 @@
+version: 1
+questions:
+  - id: vip-customers-ytd
+    text: Which customers have spent at least 1000 this year?
+    metrics: [revenue]
+    dimensions: [customer]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: [{metric: revenue, op: '>=', value: 1000}]
+    owner: leadership
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: aov-last-quarter
+    text: What was average order value last quarter?
+    metrics: [aov]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: aov-by-month
+    text: What is average order value by month this year?
+    metrics: [aov]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: aov-by-channel
+    text: What was average order value by channel?
+    metrics: [aov]
+    dimensions: [channel]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: orders-by-month
+    text: How many orders did we get each month this year?
+    metrics: [orders]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: customers-by-quarter
+    text: How many customers ordered each quarter this year?
+    metrics: [customers]
+    dimensions: [quarter]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: new-customers-by-month
+    text: How many new customers did we get each month?
+    metrics: [new_customers]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: headline-last-quarter
+    text: Revenue, orders and customers last quarter?
+    metrics: [revenue, orders, customers]
+    dimensions: []
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 1
+    tolerance: {relative: 0.001}
+
+  - id: headline-previous-quarter
+    text: Revenue, orders and customers the quarter before?
+    metrics: [revenue, orders, customers]
+    dimensions: []
+    time_range: {start: "2026-04-01", end: "2026-07-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: headline-first-quarter
+    text: Revenue and orders in the first quarter?
+    metrics: [revenue, orders]
+    dimensions: []
+    time_range: {start: "2026-01-01", end: "2026-04-01"}
+    filters: []
+    having: []
+    owner: leadership
+    tier: 3
+    tolerance: {relative: 0.001}

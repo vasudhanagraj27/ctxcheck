@@ -15,7 +15,8 @@ from ctxcheck.runner.run import Limits, connect_to, execute, run, session
 from load import load
 
 STORE = Path(__file__).parents[1] / "examples" / "store"
-BASE = load_project(STORE)
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
+BASE = load_project(DEFINITIONS)
 
 
 @pytest.fixture
@@ -91,7 +92,7 @@ def test_connection_killed_mid_run_never_looks_successful(url: str) -> None:
 
 def check(url: str, tmp_path: Path, file: str, old: str, new: str, **options: object) -> Results:
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, tmp_path / folder)
+        shutil.copytree(DEFINITIONS / folder, tmp_path / folder)
     path = tmp_path / file
     assert old in path.read_text()
     path.write_text(path.read_text().replace(old, new, 1))

@@ -10,13 +10,13 @@ from ctxcheck.model.loader import load_project
 from ctxcheck.model.sqlcheck import UnsafeSql, parse_derived, parse_fragment
 from typer.testing import CliRunner
 
-STORE = Path(__file__).parents[1] / "examples" / "store"
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
 
 
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, tmp_path / folder)
+        shutil.copytree(DEFINITIONS / folder, tmp_path / folder)
     return tmp_path
 
 
@@ -36,14 +36,14 @@ def problems(root: Path) -> str:
 
 
 def test_example_store_is_valid_and_every_metric_has_a_question() -> None:
-    loaded = load_project(STORE)
+    loaded = load_project(DEFINITIONS)
     assert len(loaded.metrics) == 15
     assert len(loaded.questions) == 40
     assert {m for q in loaded.questions.values() for m in q.metrics} == set(loaded.metrics)
 
 
 def test_shared_channel_dimension_takes_the_nearest_table() -> None:
-    loaded = load_project(STORE)
+    loaded = load_project(DEFINITIONS)
     assert loaded.resolve_dimension("order_items", "channel") == ("orders", "channel")
     assert loaded.resolve_dimension("customers", "channel") == (
         "customers",

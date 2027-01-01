@@ -1,0 +1,82 @@
+version: 1
+metrics:
+  - name: gross_revenue
+    label: Gross revenue
+    description: Price times quantity, before discounts and refunds.
+    type: aggregate
+    table: order_items
+    aggregation: sum
+    sql: "unit_price * quantity"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: finance
+    tier: 1
+    unit: usd
+
+  - name: discounts
+    label: Discounts
+    description: Total discounts.
+    type: aggregate
+    table: order_items
+    aggregation: sum
+    sql: "discount"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: finance
+    tier: 1
+    unit: usd
+
+  - name: refunds
+    label: Refunds
+    description: Total refunded, by refund date.
+    type: aggregate
+    table: refunds
+    aggregation: sum
+    sql: "amount"
+    time_dimension: refunds.refunded_at
+    owner: finance
+    tier: 1
+    unit: usd
+
+  - name: revenue
+    label: Revenue
+    description: Sales after discounts.
+    type: derived
+    expression: "gross_revenue - discounts"
+    owner: finance
+    tier: 1
+    unit: usd
+
+  - name: cogs
+    label: Cost of goods sold
+    description: Cost of the units sold.
+    type: aggregate
+    table: order_items
+    aggregation: sum
+    sql: "unit_cost * quantity"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: finance
+    tier: 1
+    unit: usd
+
+  - name: gross_margin
+    label: Gross margin
+    description: Share of revenue left after cost of goods.
+    type: derived
+    expression: "(revenue - cogs) / revenue"
+    owner: finance
+    tier: 1
+    unit: ratio
+
+  - name: discount_rate
+    label: Discount rate
+    description: Discounts as a share of gross revenue.
+    type: derived
+    expression: "discounts / gross_revenue"
+    owner: finance
+    tier: 2
+    unit: ratio

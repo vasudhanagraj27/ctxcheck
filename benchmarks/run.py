@@ -29,7 +29,7 @@ from generate import SIZES, generate, write_csv
 from load import load
 
 HERE = Path(__file__).parent
-STORE = HERE.parent / "examples" / "store"
+DEFINITIONS = HERE.parent / "tests" / "fixtures" / "store"  # frozen copy
 CAUGHT = ("BLOCK", "NOT_VERIFIED", "INVALID")
 
 
@@ -59,8 +59,8 @@ def git(root: Path, *args: str) -> None:
 
 def build(root: Path, case: dict[str, Any]) -> None:
     for name in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / name, root / name)
-    shutil.copy(STORE / "ctxcheck.yml", root)
+        shutil.copytree(DEFINITIONS / name, root / name)
+    shutil.copy(DEFINITIONS / "ctxcheck.yml", root)
     git(root, "init", "-q", "-b", "main")
     git(root, "add", "-A")
     git(root, "commit", "-qm", "base")

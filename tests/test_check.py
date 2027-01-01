@@ -24,7 +24,8 @@ from load import load
 from typer.testing import CliRunner
 
 STORE = Path(__file__).parents[1] / "examples" / "store"
-BASE = load_project(STORE)
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
+BASE = load_project(DEFINITIONS)
 REFUNDS = (
     "metrics/revenue.yml",
     "gross_revenue - discounts",
@@ -56,8 +57,8 @@ def url(connection: psycopg.Connection, tmp_path: Path) -> str:
 def repository(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, root / folder)
-    shutil.copy(STORE / "ctxcheck.yml", root)
+        shutil.copytree(DEFINITIONS / folder, root / folder)
+    shutil.copy(DEFINITIONS / "ctxcheck.yml", root)
     git(root, "init", "-q", "-b", "main")
     git(root, "add", "-A")
     git(root, "commit", "-qm", "base")

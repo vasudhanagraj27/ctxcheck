@@ -14,7 +14,7 @@ from ctxcheck.report.markdown import render
 from generate import SIZES, generate, write_csv
 from load import load
 
-STORE = Path(__file__).parents[1] / "examples" / "store"
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
 
 
 def git(repository: Path, *args: str) -> None:
@@ -26,8 +26,8 @@ def git(repository: Path, *args: str) -> None:
 
 def changed_store(root: Path, url: str, intent: str, policy: tuple[str, str] | None = None) -> Any:
     for folder in ("tables", "metrics", "questions"):
-        shutil.copytree(STORE / folder, root / folder)
-    text = (STORE / "ctxcheck.yml").read_text()
+        shutil.copytree(DEFINITIONS / folder, root / folder)
+    text = (DEFINITIONS / "ctxcheck.yml").read_text()
     if policy:
         text = text.replace(*policy)
     (root / "ctxcheck.yml").write_text(text)

@@ -17,7 +17,8 @@ from generate import generate, write_csv
 from load import load
 
 STORE = Path(__file__).parents[1] / "examples" / "store"
-PROJECT = load_project(STORE)
+DEFINITIONS = Path(__file__).parent / "fixtures" / "store"  # frozen copy
+PROJECT = load_project(DEFINITIONS)
 
 
 @pytest.fixture(params=["golden", "generated"])
