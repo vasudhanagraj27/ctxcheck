@@ -4,7 +4,15 @@ version = "0.0.0"
 description = "Shows which business answers change before a metric definition change goes live."
 requires-python = ">=3.12"
 license = "Apache-2.0"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.5",
+    "sqlglot>=30.41.0",
+    "typer>=0.31.0",
+]
+
+[project.scripts]
+ctxcheck = "ctxcheck.cli:app"
 
 [build-system]
 requires = ["hatchling"]

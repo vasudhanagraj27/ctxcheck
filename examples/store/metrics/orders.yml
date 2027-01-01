@@ -1,0 +1,64 @@
+version: 1
+metrics:
+  - name: orders
+    label: Orders
+    description: Completed orders.
+    type: aggregate
+    table: orders
+    aggregation: count_distinct
+    sql: "order_id"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: leadership
+    tier: 2
+    unit: count
+
+  - name: aov
+    label: Average order value
+    description: Revenue per completed order.
+    type: derived
+    expression: "revenue / orders"
+    owner: leadership
+    tier: 2
+    unit: usd
+
+  - name: units_sold
+    label: Units sold
+    description: Units in completed orders.
+    type: aggregate
+    table: order_items
+    aggregation: sum
+    sql: "quantity"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: merchandising
+    tier: 3
+    unit: count
+
+  - name: customers
+    label: Customers
+    description: Distinct customers who ordered.
+    type: aggregate
+    table: orders
+    aggregation: count_distinct
+    sql: "customer_id"
+    time_dimension: orders.ordered_at
+    filters:
+      - "orders.status = 'completed'"
+    owner: leadership
+    tier: 2
+    unit: count
+
+  - name: new_customers
+    label: New customers
+    description: Customers placing their first order.
+    type: aggregate
+    table: customers
+    aggregation: count_distinct
+    sql: "customer_id"
+    time_dimension: customers.first_ordered_at
+    owner: marketing
+    tier: 2
+    unit: count

@@ -1,0 +1,42 @@
+version: 1
+tables:
+  - name: order_items
+    primary_key: order_item_id
+    columns: [order_item_id, order_id, product_id, quantity, unit_price, unit_cost, discount]
+    joins:
+      - {to: orders, column: order_id, relationship: many_to_one}
+      - {to: products, column: product_id, relationship: many_to_one}
+
+  - name: orders
+    primary_key: order_id
+    columns: [order_id, customer_id, ordered_at, status, channel]
+    dimensions:
+      - {name: channel, column: channel}
+    joins:
+      - {to: customers, column: customer_id, relationship: many_to_one}
+
+  - name: customers
+    primary_key: customer_id
+    columns: [customer_id, first_ordered_at, acquisition_channel]
+    dimensions:
+      - {name: customer, column: customer_id}
+      - {name: channel, column: acquisition_channel}
+
+  - name: products
+    primary_key: product_id
+    columns: [product_id, name, category, unit_price, unit_cost]
+    dimensions:
+      - {name: product, column: name}
+      - {name: category, column: category}
+
+  - name: refunds
+    primary_key: refund_id
+    columns: [refund_id, order_item_id, refunded_at, amount]
+    joins:
+      - {to: order_items, column: order_item_id, relationship: many_to_one}
+
+  - name: ad_spend
+    primary_key: ad_spend_id
+    columns: [ad_spend_id, spend_date, channel, amount]
+    dimensions:
+      - {name: channel, column: channel}

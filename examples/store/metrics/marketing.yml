@@ -1,0 +1,31 @@
+version: 1
+metrics:
+  - name: ad_spend
+    label: Ad spend
+    description: Advertising cost.
+    type: aggregate
+    table: ad_spend
+    aggregation: sum
+    sql: "amount"
+    time_dimension: ad_spend.spend_date
+    owner: marketing
+    tier: 1
+    unit: usd
+
+  - name: roas
+    label: Return on ad spend
+    description: "Blended: all revenue divided by all ad spend. No attribution."
+    type: derived
+    expression: "revenue / ad_spend"
+    owner: marketing
+    tier: 1
+    unit: ratio
+
+  - name: cac
+    label: Customer acquisition cost
+    description: Ad spend per new customer.
+    type: derived
+    expression: "ad_spend / new_customers"
+    owner: marketing
+    tier: 2
+    unit: usd

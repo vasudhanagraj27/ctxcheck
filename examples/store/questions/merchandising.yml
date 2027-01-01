@@ -1,0 +1,111 @@
+version: 1
+questions:
+  - id: units-by-category
+    text: How many units did each category sell last quarter?
+    metrics: [units_sold]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
+
+  - id: units-by-product-september
+    text: How many units did each product sell in September?
+    metrics: [units_sold]
+    dimensions: [product]
+    time_range: {start: "2026-09-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
+
+  - id: revenue-by-category
+    text: What was revenue by category last quarter?
+    metrics: [revenue]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: revenue-by-product-ytd
+    text: What is revenue by product this year?
+    metrics: [revenue]
+    dimensions: [product]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: margin-by-category
+    text: What was gross margin by category last quarter?
+    metrics: [gross_margin]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: discount-rate-by-category
+    text: What was the discount rate by category?
+    metrics: [discount_rate]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
+
+  - id: footwear-revenue-by-month
+    text: What is footwear revenue by month this year?
+    metrics: [revenue]
+    dimensions: [month]
+    time_range: {start: "2026-01-01", end: "2026-10-01"}
+    filters: [{dimension: category, op: '=', value: footwear}]
+    having: []
+    owner: merchandising
+    tier: 2
+    tolerance: {relative: 0.001}
+
+  - id: top-products-last-quarter
+    text: Which products made at least 5000 last quarter?
+    metrics: [revenue]
+    dimensions: [product]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: [{metric: revenue, op: '>=', value: 5000}]
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
+
+  - id: cogs-by-category
+    text: What was cost of goods by category last quarter?
+    metrics: [cogs]
+    dimensions: [category]
+    time_range: {start: "2026-07-01", end: "2026-10-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
+
+  - id: holiday-units
+    text: How many units did we sell last December?
+    metrics: [units_sold]
+    dimensions: [category]
+    time_range: {start: "2025-12-01", end: "2026-01-01"}
+    filters: []
+    having: []
+    owner: merchandising
+    tier: 3
+    tolerance: {relative: 0.001}
