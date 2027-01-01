@@ -1,28 +1,14 @@
 """Integration tests against a real PostgreSQL."""
 
-import os
-from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
 
 import psycopg
-import pytest
 from generate import generate, write_csv
 from load import TABLES, load
 
 GOLDEN = Path(__file__).parents[1] / "examples" / "store" / "golden"
 Q3 = "{col} >= '2026-07-01Z' AND {col} < '2026-10-01Z'"
-
-
-@pytest.fixture
-def connection() -> Iterator[psycopg.Connection]:
-    url = os.environ.get("CTXCHECK_DATABASE_URL")
-    if not url:
-        if os.environ.get("CI"):
-            pytest.fail("CI must provide CTXCHECK_DATABASE_URL")
-        pytest.skip("CTXCHECK_DATABASE_URL is not set")
-    with psycopg.connect(url, autocommit=True) as conn:
-        yield conn
 
 
 def scalar(conn: psycopg.Connection, query: str) -> object:
